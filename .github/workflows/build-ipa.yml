@@ -1,0 +1,19 @@
+name: Build unsigned IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o sparkle-relay-ios.zip
+      - name: Build unsigned app
+        run: xcodebuild -project sparkle-relay-ios/SparkleRelay.xcodeproj -scheme SparkleRelay -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/SparkleRelay.app Payload/
+          zip -r SparkleRelay-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SparkleRelay-unsigned-ipa
+          path: SparkleRelay-unsigned.ipa
